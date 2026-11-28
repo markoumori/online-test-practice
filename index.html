@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Online Test Practice</title>
+
+  <style>
+    :root {
+      --navy: #17133d;
+      --ink: #17133d;
+      --muted: #4c4770;
+      --ice: #e8f4ff;
+      --silver: #d7e0ec;
+      --panel: #fffdf8;
+      --cyan: #006b8f;
+      --violet: #5a3db8;
+      --pink: #b00062;
+      --yellow: #fff06a;
+      --line: #93a7c1;
+      --focus: #b00062;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      background: #f4f1e8;
+    }
+
+    /* accessible font: keep body text in a familiar, readable sans-serif font */
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Arial, "Helvetica Neue", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    body::before {
+      content: "";
+      display: block;
+      height: 14px;
+      background: repeating-linear-gradient(
+        135deg,
+        var(--violet) 0 10px,
+        var(--pink) 10px 20px,
+        var(--cyan) 20px 30px
+      );
+      border-bottom: 3px solid var(--navy);
+    }
+
+    header {
+      padding: 1rem 1.25rem 1.25rem;
+      background: var(--panel);
+      border-bottom: 3px solid var(--navy);
+      box-shadow: 0 5px 0 rgba(23, 19, 61, 0.14);
+    }
+
+    header h1 {
+      max-width: 980px;
+      margin: 0.15rem auto 0;
+      color: var(--navy);
+      font-family: Arial, "Helvetica Neue", sans-serif;
+      font-size: clamp(1.45rem, 4vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-shadow: 2px 2px 0 var(--yellow);
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 1.4rem 1rem 2.5rem;
+    }
+
+    .card {
+      position: relative;
+      padding: 1.5rem;
+      background: var(--panel);
+      border: 2px solid var(--navy);
+      border-radius: 16px;
+      box-shadow: 8px 8px 0 rgba(23, 19, 61, 0.22);
+    }
+
+    .card::before {
+      content: "";
+      display: block;
+      height: 6px;
+      margin: -1.5rem -1.5rem 1.35rem;
+      background: linear-gradient(
+        90deg,
+        var(--cyan) 0 34%,
+        var(--violet) 34% 67%,
+        var(--pink) 67%
+      );
+      border-radius: 14px 14px 0 0;
+    }
+
+    h2 {
+      margin-top: 0;
+      color: var(--navy);
+      font-size: 1.25rem;
+    }
+
+    .notice,
+    .result {
+      margin: 1rem 0;
+      padding: 0.85rem 1rem;
+      background: var(--ice);
+      border: 2px solid var(--cyan);
+      border-radius: 12px;
+      box-shadow: 4px 4px 0 #a9d8e8;
+    }
+
+    .row {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .timer {
+      padding: 0.25rem 0.65rem;
+      color: #fff;
+      background: var(--pink);
+      border: 2px solid var(--navy);
+      border-radius: 12px;
+      box-shadow: 3px 3px 0 var(--navy);
+      font-family: ui-monospace, "Courier New", monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .progress {
+      height: 12px;
+      margin: 0.9rem 0 1.35rem;
+      overflow: hidden;
+      background: var(--silver);
+      border: 2px solid var(--navy);
+      border-radius: 999px;
+    }
+
+    .progress > div {
+      width: 0;
+      height: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--cyan) 0 12px,
+        var(--violet) 12px 24px
+      );
+      transition: width 0.2s;
+    }
+
+    .question-label {
+      color: var(--muted);
+      font-family: ui-monospace, "Courier New", monospace;
+      font-weight: 700;
+    }
+
+    .option {
+      display: block;
+      margin: 0.6rem 0;
+      padding: 0.75rem 0.8rem;
+      background: #fff;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .option:hover,
+    .option:focus-within {
+      background: #fffbd0;
+      border-color: var(--pink);
+      box-shadow: 3px 3px 0 #e7a8ca;
+    }
+
+    .option input {
+      margin-right: 0.55rem;
+      accent-color: var(--pink);
+    }
+
+    .match-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      align-items: center;
+      margin: 0.7rem 0;
+    }
+
+    .match-row select,
+    input[type="text"] {
+      width: 100%;
+      padding: 0.7rem;
+      color: var(--ink);
+      background: #fff;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      font: inherit;
+    }
+
+    .order-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .order-list li {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin: 0.5rem 0;
+      padding: 0.7rem;
+      background: var(--ice);
+      border: 2px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .order-list button {
+      padding: 0.3rem 0.55rem;
+      color: var(--navy);
+      background: var(--yellow);
+      border: 2px solid var(--navy);
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .btn,
+    .forms-link {
+      display: inline-block;
+      padding: 0.75rem 1.05rem;
+      color: #fff;
+      background: var(--violet);
+      border: 2px solid var(--navy);
+      border-radius: 12px;
+      box-shadow: 4px 4px 0 var(--navy);
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .btn.secondary {
+      color: var(--navy);
+      background: #fff;
+    }
+
+    .btn:hover,
+    .forms-link:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0 var(--navy);
+    }
+
+    .btn:focus-visible,
+    .forms-link:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    button:focus-visible {
+      outline: 4px solid var(--yellow);
+      outline-offset: 3px;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .scoreline {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    /* Microsoft Forms embed: keep the required participation form usable on small screens. */
+    .forms-embed {
+      width: 100%;
+      min-height: 620px;
+      margin-top: 1rem;
+      border: 2px solid var(--navy);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .wrap {
+        padding: 0.85rem 0.65rem 1.5rem;
+      }
+
+      .card {
+        padding: 1rem;
+        box-shadow: 5px 5px 0 rgba(23, 19, 61, 0.22);
+      }
+
+      .card::before {
+        margin: -1rem -1rem 1rem;
+        border-radius: 10px 10px 0 0;
+      }
+
+      .match-row {
+        grid-template-columns: 1fr;
+      }
+
+      .btn,
+      .forms-link {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Online Test Practice</h1>
+  </header>
+
+  <main class="wrap">
+    <section id="start" class="card">
+      <h2>Online Test Practice</h2>
+      <p>
+        This is an in-person formative activity. The questions are timed and are set
+        to auto-submit once the timer reaches zero if Next is not pressed beforehand.
+        Once the question has moved on, either due to time or to Next being selected,
+        then you are unable to go back.
+      </p>
+
+      <div class="notice">
+        <strong>Privacy:</strong> enter your first name only. It is used on this
+        device for the completion screen. It is not sent anywhere by this page. The
+        Microsoft Forms submission asks for your full name, URN, and a screenshot of
+        the completion screen.
+      </div>
+
+      <label for="firstName"><strong>First name</strong></label>
+      <input
+        id="firstName"
+        type="text"
+        maxlength="40"
+        autocomplete="given-name"
+        placeholder="First name"
+      >
+
+      <p class="small">
+        There are 35 questions and a 40-minute overall limit. The question timer
+        submits the current answer automatically when it reaches zero.
+      </p>
+
+      <button class="btn" id="begin" type="button">Start activity</button>
+    </section>
+
+    <section id="quiz" class="card hidden">
+      <div class="row">
+        <span id="counter" class="question-label"></span>
+        <span id="timer" class="timer" aria-live="polite">00:00</span>
+      </div>
+
+      <div class="progress" aria-label="Activity progress">
+        <div id="progressBar"></div>
+      </div>
+
+      <div id="questionArea"></div>
+
+      <!-- next button to submit: clicking Next records the answer and moves on; there is no Back button -->
+      <div class="row" style="margin-top: 1rem">
+        <button class="btn" id="next" type="button">Next question</button>
+      </div>
+
+      <div id="feedback" aria-live="polite"></div>
+    </section>
+
+    <section id="end" class="card hidden">
+      <h2>Activity complete</h2>
+      <div id="result" class="result"></div>
+
+      <p>
+        Your score is shown here but is not stored by this activity.
+      </p>
+
+      <!-- forms screenshot to upload: students must capture this screen before submitting the form -->
+      <div class="notice">
+        <strong>Required final step:</strong> take a screenshot of this completion
+        screen showing your first name, score and questions attempted, then
+        complete the Microsoft Forms submission below and upload the screenshot.
+      </div>
+
+      <iframe
+        class="forms-embed"
+        title="Required completion submission form"
+        src="https://forms.cloud.microsoft/e/nqgpbXGDH3?embed=true"
+        frameborder="0"
+        marginwidth="0"
+        marginheight="0"
+        allowfullscreen
+      ></iframe>
+
+      <p class="small">
+        The form is required to record completion. If it does not load, open the
+        form directly using the link supplied by your tutor.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    // forms screenshot to upload: replace this URL with the respondent link from Microsoft Forms.
+    const questions = [
+      {t:'select',topic:'Biomolecules',time:35,q:'Which statements about proteins are correct?',o:['They are polymers of amino acids.','Peptide bonds join amino acids.','All proteins have exactly four polypeptide chains.','Their primary structure is their amino-acid sequence.'],a:[0,1,3]},
+      {t:'match',topic:'Biomolecules',time:50,q:'Match each biomolecule with its main building block or characteristic.',pairs:[['Starch','Glucose polymers'],['Phospholipid','Glycerol, fatty acids and phosphate'],['DNA','Nucleotides'],['Protein','Amino acids']],opts:['Amino acids','Glucose polymers','Glycerol, fatty acids and phosphate','Nucleotides'],a:[1,2,3,0]},
+      {t:'fill',topic:'Biomolecules',time:35,q:'The bond joining two monosaccharides is a ______ bond.',answers:['glycosidic','glycosidic bond']},
+      {t:'select',topic:'Membranes, transport and buffers',time:35,q:'Which processes can move substances across a membrane without direct ATP use?',o:['Simple diffusion','Primary active transport','Facilitated diffusion','Osmosis'],a:[0,2,3]},
+      {t:'match',topic:'Membranes, transport and buffers',time:50,q:'Match the term to its description.',pairs:[['Phospholipid bilayer','Hydrophobic core with hydrophilic surfaces'],['Channel protein','Hydrophilic pathway through a membrane'],['Buffer','Resists changes in pH'],['Osmosis','Movement of water across a selectively permeable membrane']],opts:['Movement of water across a selectively permeable membrane','Hydrophobic core with hydrophilic surfaces','Resists changes in pH','Hydrophilic pathway through a membrane'],a:[1,3,2,0]},
+      {t:'select',topic:'Cell structure and signalling',time:35,q:'Which statements are correct?',o:['Lysosomes carry out photosynthesis.','The nucleus contains most of a eukaryotic cell’s DNA.','Ribosomes are sites of protein synthesis.','Mitochondria are surrounded by a double membrane.'],a:[1,2,3]},
+      {t:'fill',topic:'Cell structure and signalling',time:35,q:'A signalling molecule that binds to a receptor is called a ______.',answers:['ligand']},
+      {t:'order',topic:'Respiration and photosynthesis',time:50,q:'Put the stages of aerobic respiration in the order in which glucose-derived carbon is processed.',items:['Glycolysis','Pyruvate oxidation','Citric acid cycle','Electron transport and oxidative phosphorylation'],a:[0,1,2,3]},
+      {t:'select',topic:'Respiration and photosynthesis',time:35,q:'Which statements are correct?',o:['ATP synthase directly splits glucose.','Oxygen is the final electron acceptor in aerobic respiration.','Glycolysis occurs in the cytosol.','The citric acid cycle produces reduced electron carriers.'],a:[1,2,3]},
+      {t:'match',topic:'Respiration and photosynthesis',time:50,q:'Match the process with its location or role.',pairs:[['Light-dependent reactions','Thylakoid membranes'],['Calvin cycle','Stroma of the chloroplast'],['Chemiosmosis','ATP production driven by a proton gradient'],['Glycolysis','Cytosol']],opts:['Cytosol','Thylakoid membranes','ATP production driven by a proton gradient','Stroma of the chloroplast'],a:[1,3,2,0]},
+      {t:'select',topic:'Cell and tissue adaptation',time:35,q:'Which are examples of cellular or tissue adaptation?',o:['A DNA base being copied incorrectly','Replacement of damaged epithelium during healing','Hypertrophy of skeletal muscle after resistance training','Increased red blood cell production at altitude'],a:[1,2,3]},
+      {t:'fill',topic:'DNA and genes',time:35,q:'The enzyme that separates the two DNA strands during replication is ______.',answers:['helicase']},
+      {t:'match',topic:'DNA and genes',time:50,q:'Match each term to its description.',pairs:[['Gene','DNA sequence with information for a functional product'],['Allele','Alternative form of a gene'],['Transcription','DNA information copied into RNA'],['Translation','RNA information used to make a polypeptide']],opts:['Alternative form of a gene','RNA information used to make a polypeptide','DNA information copied into RNA','DNA sequence with information for a functional product'],a:[3,0,2,1]},
+      {t:'select',topic:'Ecology and environment',time:35,q:'Which statements are correct?',o:['Matter is destroyed when an organism dies.','A food web shows feeding relationships.','Energy is lost between trophic levels.','A population consists of members of one species in an area.'],a:[1,2,3]},
+      {t:'order',topic:'Ecology and environment',time:50,q:'Order these ecological levels from smallest to largest.',items:['Organism','Population','Community','Ecosystem'],a:[0,1,2,3]},
+      {t:'select',topic:'Physiological and anatomical principles',time:35,q:'Which statements describe homeostasis?',o:['It maintains internal conditions within limits.','It commonly involves negative feedback.','It means every physiological variable remains absolutely constant.','Sensors detect changes in a regulated variable.'],a:[0,1,3]},
+      {t:'match',topic:'Physiological and anatomical principles',time:50,q:'Match the term to the correct meaning.',pairs:[['Anatomy','Structure of the body'],['Physiology','Function of the body'],['Organ','Structure made of multiple tissues'],['Tissue','Group of similar cells with a shared function']],opts:['Function of the body','Group of similar cells with a shared function','Structure of the body','Structure made of multiple tissues'],a:[2,0,3,1]},
+      {t:'select',topic:'Cardiovascular and pulmonary systems',time:35,q:'Which statements are correct?',o:['Arteries carry blood away from the heart.','Gas exchange occurs across thin alveolar surfaces.','The left ventricle pumps into the pulmonary artery.','Capillaries have walls suited to exchange.'],a:[0,1,3]},
+      {t:'fill',topic:'Cardiovascular and pulmonary systems',time:35,q:'The oxygen-carrying protein in red blood cells is ______.',answers:['haemoglobin','hemoglobin']},
+      {t:'select',topic:'Bones and connective tissue',time:35,q:'Which statements are correct?',o:['Collagen contributes tensile strength to connective tissue.','Bone is a living tissue that can remodel.','Cartilage is highly vascular and heals rapidly.','Osteoblasts contribute to bone formation.'],a:[0,1,3]},
+      {t:'select',topic:'Atomic structure and notation',time:35,q:'Which statements are correct?',o:['Atomic number equals the number of protons.','Isotopes have the same number of protons but different numbers of neutrons.','Electrons have a positive charge.','Mass number is protons plus neutrons.'],a:[0,1,3]},
+      {t:'match',topic:'Atomic structure and bonding',time:50,q:'Match the particle or notation with its description.',pairs:[['Proton','Positive particle in the nucleus'],['Neutron','Uncharged particle in the nucleus'],['Electron','Negatively charged particle'],['Na+','Sodium ion with one fewer electron than neutral sodium']],opts:['Negatively charged particle','Sodium ion with one fewer electron than neutral sodium','Positive particle in the nucleus','Uncharged particle in the nucleus'],a:[2,3,0,1]},
+      {t:'select',topic:'Electron orbitals, bonding and periodicity',time:35,q:'Which statements are correct?',o:['Ionic bonding involves electrostatic attraction between oppositely charged ions.','Covalent bonding involves shared electron pairs.','Elements in the same group have identical atomic masses.','A full outer shell is generally associated with low chemical reactivity.'],a:[0,1,3]},
+      {t:'order',topic:'Electron orbitals, bonding and periodicity',time:50,q:'Order these subshells by increasing typical energy for a simple many-electron atom.',items:['1s','2s','2p','3s'],a:[0,1,2,3]},
+      {t:'fill',topic:'C1V1=C2V2',time:75,q:'What volume of 1.00 mol L−1 stock is needed to make 100 mL of 0.100 mol L−1 solution? Give your answer in mL.',answers:['10','10 ml','10 mL']},
+      {t:'fill',topic:'Dilutions',time:75,q:'A 1:10 dilution is followed by a 1:5 dilution. What is the overall dilution factor?',answers:['50','1:50','50-fold']},
+      {t:'select',topic:'Unit conversion',time:45,q:'Which conversions are correct?',o:['1 nm = 10−6 m','1 μL = 10−6 L','1 L = 1000 mL','1 mM = 10−3 M'],a:[1,2,3]},
+      {t:'fill',topic:'Moles and molarity',time:75,q:'How many moles are present in 250 mL of a 0.200 mol L−1 solution? Give the numerical answer.',answers:['0.05','5.0e-2','0.050']},
+      {t:'fill',topic:'Standard form',time:45,q:'Write 0.00045 in standard form.',answers:['4.5e-4','4.5 × 10^-4','4.5x10^-4','4.5 × 10−4']},
+      {t:'select',topic:'Acids, alkalis, buffers and indicators',time:35,q:'Which statements are correct?',o:['A lower pH means a higher hydrogen ion concentration.','A buffer contains a weak acid/base pair that limits pH change.','A strong acid is always concentrated.','Indicators change colour over a pH range.'],a:[0,1,3]},
+      {t:'order',topic:'Acids, alkalis, buffers and indicators',time:50,q:'Order the basic steps of a simple acid–base titration.',items:['Rinse and fill the burette','Pipette analyte into a flask','Add indicator','Add titrant while swirling until the endpoint'],a:[0,1,2,3]},
+      {t:'select',topic:'Professionalism and teamwork',time:35,q:'Which behaviours demonstrate professionalism in a practical class?',o:['Arriving prepared and on time','Recording data honestly','Ignoring safety instructions when rushed','Communicating respectfully'],a:[0,1,3]},
+      {t:'match',topic:'Team working and reflection',time:50,q:'Match the behaviour with the most appropriate practice.',pairs:[['Active listening','Paraphrase a teammate’s point before responding'],['Constructive feedback','Describe the behaviour and its effect, then suggest an improvement'],['Reflection','Identify what happened, what was learned and what will change'],['Shared responsibility','Complete agreed tasks and update the team']],opts:['Complete agreed tasks and update the team','Identify what happened, what was learned and what will change','Paraphrase a teammate’s point before responding','Describe the behaviour and its effect, then suggest an improvement'],a:[2,3,1,0]},
+      {t:'order',topic:'Making notes',time:50,q:'Order these steps for making useful revision notes from a teaching session.',items:['Identify the main ideas','Rewrite them in your own words','Link ideas to examples or diagrams','Review and test yourself later'],a:[0,1,2,3]},
+      {t:'select',topic:'Academic integrity and referencing',time:35,q:'Which statements are correct?',o:['Paraphrased ideas still need a reference.','Copying text without acknowledgement is plagiarism.','A reference helps a reader locate the source.','Changing a few words from a source removes the need to reference it.'],a:[0,1,2]}
+    ];
+
+    let i = 0;
+    let score = 0;
+    let answered = 0;
+    let questionTimer;
+    let overallTimer;
+    let orderState = [];
+
+    const $ = (id) => document.getElementById(id);
+
+    function formatTime(seconds) {
+      return `00:${String(Math.max(0, Math.ceil(seconds))).padStart(2, '0')}`;
+    }
+
+    function start() {
+      const name = $('firstName').value.trim();
+
+      if (!name) {
+        alert('Please enter your first name.');
+        return;
+      }
+
+      $('start').classList.add('hidden');
+      $('quiz').classList.remove('hidden');
+      overallTimer = setTimeout(() => finish(), 40 * 60 * 1000);
+      renderQuestion();
+    }
+
+    // randomisation: shuffle displayed options/items while keeping original answer indexes for marking.
+    function shuffled(values) {
+      const copy = [...values];
+
+      for (let index = copy.length - 1; index > 0; index -= 1) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [copy[index], copy[randomIndex]] = [copy[randomIndex], copy[index]];
+      }
+
+      return copy;
+    }
+
+    function renderQuestion() {
+      if (i >= questions.length) {
+        finish();
+        return;
+      }
+
+      clearInterval(questionTimer);
+      const question = questions[i];
+
+      $('counter').textContent = `Question ${i + 1} of ${questions.length}`;
+      $('progressBar').style.width = `${(i / questions.length) * 100}%`;
+      $('feedback').textContent = '';
+
+      let html = `<h2>${question.q}</h2>`;
+
+      if (question.t === 'select') {
+        // randomisation: display answer options in a new order, while retaining each original answer index.
+        html += shuffled(question.o.map((option, index) => ({option, index}))).map(({option, index}) => `
+          <label class="option">
+            <input type="checkbox" name="answer" value="${index}">
+            ${option}
+          </label>
+        `).join('');
+      }
+
+      if (question.t === 'fill') {
+        html += '<input id="fillAnswer" type="text" autocomplete="off" aria-label="Answer">';
+      }
+
+      if (question.t === 'match') {
+        const shuffledOptions = shuffled(question.opts.map((option, index) => ({option, index})));
+
+        html += question.pairs.map((pair, index) => `
+          <div class="match-row">
+            <span>${pair[0]}</span>
+            <select data-match="${index}" aria-label="Match for ${pair[0]}">
+              <option value="">Choose…</option>
+              ${shuffledOptions.map(({option, index: optionIndex}) => `<option value="${optionIndex}">${option}</option>`).join('')}
+            </select>
+          </div>
+        `).join('');
+      }
+
+      if (question.t === 'order') {
+        // randomisation: start ordering questions in a different arrangement each time.
+        orderState = shuffled(question.items.map((_, index) => index));
+        html += `
+          <p class="small">Use the arrows to arrange the items from first to last.</p>
+          <ol class="order-list">
+            ${orderState.map((index) => `
+              <li data-id="${index}">
+                <span style="flex: 1">${question.items[index]}</span>
+                <button type="button" onclick="move(${index}, -1)" aria-label="Move ${question.items[index]} up">↑</button>
+                <button type="button" onclick="move(${index}, 1)" aria-label="Move ${question.items[index]} down">↓</button>
+              </li>
+            `).join('')}
+          </ol>
+        `;
+      }
+
+      $('questionArea').innerHTML = html;
+
+      let remaining = question.time;
+      $('timer').textContent = formatTime(remaining);
+
+      questionTimer = setInterval(() => {
+        remaining -= 1;
+        $('timer').textContent = formatTime(remaining);
+
+        if (remaining <= 0) {
+          clearInterval(questionTimer);
+          submitAnswer(true);
+        }
+      }, 1000);
+    }
+
+    function move(item, direction) {
+      const position = orderState.indexOf(item);
+      const destination = position + direction;
+
+      if (destination < 0 || destination >= orderState.length) {
+        return;
+      }
+
+      [orderState[position], orderState[destination]] = [
+        orderState[destination],
+        orderState[position]
+      ];
+
+      const question = questions[i];
+      $('questionArea').querySelector('.order-list').innerHTML = orderState.map((id) => `
+        <li data-id="${id}">
+          <span style="flex: 1">${question.items[id]}</span>
+          <button type="button" onclick="move(${id}, -1)" aria-label="Move ${question.items[id]} up">↑</button>
+          <button type="button" onclick="move(${id}, 1)" aria-label="Move ${question.items[id]} down">↓</button>
+        </li>
+      `).join('');
+    }
+
+    // next button to submit: this is the only route forward, so students cannot return to an earlier question.
+    function submitAnswer(timedOut = false) {
+      clearInterval(questionTimer);
+      const question = questions[i];
+      let correct = false;
+
+      if (question.t === 'select') {
+        const values = [...document.querySelectorAll('input[name="answer"]:checked')]
+          .map((input) => Number(input.value))
+          .sort((a, b) => a - b);
+        correct = JSON.stringify(values) === JSON.stringify([...question.a].sort((a, b) => a - b));
+      }
+
+      if (question.t === 'fill') {
+        const value = $('fillAnswer').value.trim().toLowerCase().replace(/\s+/g, ' ');
+        correct = question.answers.some((answer) => value === answer.toLowerCase());
+      }
+
+      if (question.t === 'match') {
+        const values = [...document.querySelectorAll('[data-match]')]
+          .map((select) => select.value === '' ? -1 : Number(select.value));
+        correct = values.every((value, index) => value === question.a[index]);
+      }
+
+      if (question.t === 'order') {
+        correct = JSON.stringify(orderState) === JSON.stringify(question.a);
+      }
+
+      if (correct) {
+        score += 1;
+      }
+
+      answered += 1;
+      $('feedback').textContent = timedOut ? 'Time expired — answer submitted.' : '';
+      $('next').textContent = i === questions.length - 1 ? 'Finish' : 'Next question';
+
+      setTimeout(() => {
+        i += 1;
+        renderQuestion();
+      }, 350);
+    }
+
+    // total calculated: keep the score calculation here so the completion screen always uses the final totals.
+    function calculateTotal() {
+      const percentage = Math.round((score / questions.length) * 100);
+      return `${score} / ${questions.length} (${percentage}%)`;
+    }
+
+    // final submit: this is the final screen shown after the last answer or when the overall timer ends.
+    function finish() {
+      clearInterval(questionTimer);
+      clearTimeout(overallTimer);
+      $('quiz').classList.add('hidden');
+      $('end').classList.remove('hidden');
+      $('progressBar').style.width = '100%';
+
+      $('result').innerHTML = `
+        <div class="scoreline">
+          ${$('firstName').value.trim()}, your score was ${calculateTotal()}.
+        </div>
+        <p>Questions attempted: ${answered} of ${questions.length}.</p>
+      `;
+    }
+
+    $('begin').addEventListener('click', start);
+    $('next').addEventListener('click', () => submitAnswer(false));
+  </script>
+</body>
+</html>
