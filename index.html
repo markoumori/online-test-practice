@@ -275,7 +275,7 @@
       font-weight: 700;
     }
 
-    /* Microsoft Forms embed. */
+    /* Microsoft Forms embed: keep the required participation form usable on small screens. */
     .forms-embed {
       width: 100%;
       min-height: 620px;
@@ -327,14 +327,14 @@
       <h2>Online Test Practice</h2>
       <p>
         This is an in-person formative activity. The questions are timed and are set
-        to auto-submit once the timer reaches zero if "Next" is not pressed beforehand.
-        Once the question has moved on, either due to time or to "Next" being selected,
+        to auto-submit once the timer reaches zero if Next is not pressed beforehand.
+        Once the question has moved on, either due to time or to Next being selected,
         then you are unable to go back.
       </p>
 
       <div class="notice">
-        <strong>Privacy:</strong> Enter your first name only. It is used on this
-        device for the completion screen, and is not sent anywhere by this page. The
+        <strong>Privacy:</strong> enter your first name only. It is used on this
+        device for the completion screen. It is not sent anywhere by this page. The
         Microsoft Forms submission asks for your full name, URN, and a screenshot of
         the completion screen. This falls under the University's approved secure apps. 
       </div>
@@ -454,6 +454,8 @@
     let questionTimer;
     let overallTimer;
     let orderState = [];
+    let orderChanged = false;
+    let submitting = false;
 
     const $ = (id) => document.getElementById(id);
 
@@ -495,6 +497,7 @@
 
       clearInterval(questionTimer);
       const question = questions[i];
+      orderChanged = false;
 
       $('counter').textContent = `Question ${i + 1} of ${questions.length}`;
       $('progressBar').style.width = `${(i / questions.length) * 100}%`;
@@ -571,6 +574,8 @@
         return;
       }
 
+      orderChanged = true;
+
       [orderState[position], orderState[destination]] = [
         orderState[destination],
         orderState[position]
@@ -587,7 +592,31 @@
     }
 
     // next button to submit: this is the only route forward, so students cannot return to an earlier question.
+    function hasAttemptedAnswer(question) {
+      if (question.t === 'select') {
+        return document.querySelectorAll('input[name="answer"]:checked').length > 0;
+      }
+
+      if (question.t === 'fill') {
+        return $('fillAnswer').value.trim() !== '';
+      }
+
+      if (question.t === 'match') {
+        return [...document.querySelectorAll('[data-match]')]
+          .some((select) => select.value !== '');
+      }
+
+      if (question.t === 'order') {
+        return orderChanged;
+      }
+
+      return false;
+    }
+
     function submitAnswer(timedOut = false) {
+      if (submitting) return;
+      submitting = true;
+
       clearInterval(questionTimer);
       const question = questions[i];
       let correct = false;
@@ -618,12 +647,17 @@
         score += 1;
       }
 
-      answered += 1;
+      // total calculated: count only questions where the student entered or changed an answer.
+      if (hasAttemptedAnswer(question)) {
+        answered += 1;
+      }
+
       $('feedback').textContent = timedOut ? 'Time expired — answer submitted.' : '';
       $('next').textContent = i === questions.length - 1 ? 'Finish' : 'Next question';
 
       setTimeout(() => {
         i += 1;
+        submitting = false;
         renderQuestion();
       }, 350);
     }
